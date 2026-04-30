@@ -1,5 +1,7 @@
 # 🚀 Confluent Gateway – Multi-Cluster Failover Demo
 
+[Leia em Português (Brasil)](README-pt-br.md)
+
 Demonstrate **zero-downtime** client switching between two Confluent Cloud
 clusters using a local [Confluent Cloud Gateway](https://docs.confluent.io/cloud/current/cp-component/gateway/overview.html) proxy.
 
