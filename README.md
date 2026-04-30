@@ -3,13 +3,24 @@
 Demonstrate **zero-downtime** client switching between two Confluent Cloud
 clusters using a local [Confluent Cloud Gateway](https://docs.confluent.io/cloud/current/cp-component/gateway/overview.html) proxy.
 
-```
-┌───────────┐         ┌──────────────────┐       ┌──────────────────┐
-│  Producer  │────────▶│                  │──────▶│  Cluster A (AWS)  │
-│  Consumer  │◀───────▶│   Gateway :19092 │       └──────────────────┘
-└───────────┘         │  (Docker)        │       ┌──────────────────┐
-                      │                  │──────▶│  Cluster B (Azure)  │
-                      └──────────────────┘       └──────────────────┘
+```mermaid
+graph LR
+    subgraph Clients
+        P[Producer]
+        C[Consumer]
+    end
+
+    GW["Confluent Gateway (Docker)<br/>:19092"]
+
+    subgraph "Confluent Cloud"
+        CA["Cluster A (AWS)"]
+        CB["Cluster B (Azure)"]
+    end
+
+    P --> GW
+    C <--> GW
+    GW -. Failover .-> CA
+    GW -. Failover .-> CB
 ```
 
 Clients connect to `localhost:19092` (PLAINTEXT).  The gateway terminates TLS
