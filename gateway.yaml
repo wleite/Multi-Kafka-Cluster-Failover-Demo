@@ -1,0 +1,48 @@
+# Confluent Gateway Configuration
+# Two Streaming Domains: cluster-a (primary) and cluster-b (failover)
+# Auth mode: passthrough (client provides SASL credentials)
+
+gateway:
+  name: gateway-demo
+
+  streamingDomains:
+    - name: cluster-a
+      kafkaCluster:
+        name: confluent-cloud-a
+        bootstrapServers:
+          - endpoint: pkc-921jm.us-east-2.aws.confluent.cloud:9092
+            id: cluster-a-bootstrap
+            ssl: {}
+        nodeIdRanges:
+          - name: cluster-a-range
+            start: 0
+            end: 1000
+
+    - name: cluster-b
+      kafkaCluster:
+        name: confluent-cloud-b
+        bootstrapServers:
+          - endpoint: pkc-56d1g.eastus.azure.confluent.cloud:9092
+            id: cluster-b-bootstrap
+            ssl: {}
+        nodeIdRanges:
+          - name: cluster-b-range
+            start: 0
+            end: 1000
+
+  routes:
+    - name: gateway-failover-route
+      endpoint: localhost:19092
+      brokerIdentificationStrategy:
+        type: port
+        pattern: ""
+      streamingDomain:
+        # ── Active cluster ──────────────────────────────────────
+        # Change "cluster-a" → "cluster-b" to perform failover
+        name: cluster-b
+        bootstrapServerId: cluster-b-bootstrap
+      security:
+        auth: passthrough
+
+  advanced:
+    useIoUring: false

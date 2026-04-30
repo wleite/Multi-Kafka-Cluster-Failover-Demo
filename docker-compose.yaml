@@ -1,0 +1,19 @@
+services:
+  gateway:
+    image: confluentinc/confluent-gateway-for-cloud:1.2.0
+    container_name: confluent-gateway
+    hostname: gateway
+    ports:
+      - "19092-19200:19092-19200"   # Gateway endpoint + reserved for broker redirection
+    environment:
+      GATEWAY_LICENSES: "${GATEWAY_LICENSE:-}"
+      GATEWAY_CONFIG_FILE: "/etc/confluent/gateway.yaml"
+      GATEWAY_LOG_LEVEL: "DEBUG"
+    volumes:
+      - ./gateway.yaml:/etc/confluent/gateway.yaml
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 19092 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
